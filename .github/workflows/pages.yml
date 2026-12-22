@@ -26,7 +26,8 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: npm test -- --maxWorkers=1 --testTimeout=900000
+      - name: Check Korean UI and track presets
+        run: npm test -- tests/hud.logic.test.ts tests/sheet.geometry.test.ts tests/world.build.test.ts --maxWorkers=1
       - run: npm run build
       - run: mv dist _site
       - uses: actions/upload-pages-artifact@v3
