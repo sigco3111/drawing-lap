@@ -43,7 +43,7 @@ export function createHud(parent: HTMLElement, opts: HudOptions): Hud {
 
   // ---- running order
   const lapText = new Text(h('span', 'pph-lapno')), list = h('div', 'pph-rows');
-  const order = h('section', 'pph-order slip', h('header', '', lapText.el), list); order.setAttribute('aria-label', 'Running order');
+  const order = h('section', 'pph-order slip', h('header', '', lapText.el), list); order.setAttribute('aria-label', '현재 순위');
   const rows = new Map<number, Row>(); let sorted: CarRace[] = [];
   const makeRow = (c: CarRace): Row => {
     const bar = h('i', 'pph-bar'); if (!c.isPlayer) bar.style.background = safeColour(c.colour);
@@ -57,18 +57,18 @@ export function createHud(parent: HTMLElement, opts: HudOptions): Hud {
 
   // ---- lap slip
   const cur = new Text(h('div', 'pph-cur')), last = new Text(h('span', '')), best = new Text(h('span', '')), beat = new Text(h('span', '')), delta = new Text(h('span', 'pph-delta'));
-  const lastCue = new CueIcon(), lastRow = h('div', 'pph-line', h('span', 'pph-k', 'Last'), lastCue.el, last.el);
-  const beatRow = h('div', 'pph-line pph-beat', h('span', 'pph-k', 'To beat'), delta.el, beat.el); beatRow.hidden = !opts.challenge;
+  const lastCue = new CueIcon(), lastRow = h('div', 'pph-line', h('span', 'pph-k', '직전'), lastCue.el, last.el);
+  const beatRow = h('div', 'pph-line pph-beat', h('span', 'pph-k', '목표'), delta.el, beat.el); beatRow.hidden = !opts.challenge;
   const cells = [0, 1, 2].map(i => { const icon = new CueIcon(), t = new Text(h('span', 'pph-sv')); const el = h('div', 'pph-cell', h('span', 'pph-k', 'S' + (i + 1)), icon.el, t.el); return { el, icon, t }; });
-  const lapSlip = h('section', 'pph-lap slip', cur.el, lastRow, h('div', 'pph-line', h('span', 'pph-k', 'Best'), best.el), beatRow, h('div', 'pph-cells', ...cells.map(c => c.el)));
-  lapSlip.setAttribute('aria-label', 'Lap times');
+  const lapSlip = h('section', 'pph-lap slip', cur.el, lastRow, h('div', 'pph-line', h('span', 'pph-k', '최고'), best.el), beatRow, h('div', 'pph-cells', ...cells.map(c => c.el)));
+  lapSlip.setAttribute('aria-label', '랩 기록');
   if (opts.challenge) beat.set(fmtLap(opts.challenge.ms / 1000));
   // time at distance on the challenge lap, every 10 m
   const ref = refTable(opts.challenge, track.length);
 
   // ---- map
   const mapBase = h('canvas'), mapDots = h('canvas'), map = h('section', 'pph-map slip', mapBase, mapDots);
-  map.setAttribute('aria-label', 'Circuit map'); let mapFit: Fit = { k: 1, ox: 0, oy: 0 }, mg: CanvasRenderingContext2D, mu = 1;
+  map.setAttribute('aria-label', '서킷 지도'); let mapFit: Fit = { k: 1, ox: 0, oy: 0 }, mg: CanvasRenderingContext2D, mu = 1;
   function layoutMap() {
     const long = compact ? 112 : 200, pad = compact ? 12 : 18, xs = track.sheetLine.map(p => p[0]), ys = track.sheetLine.map(p => p[1]);
     const w0 = Math.max(...xs) - Math.min(...xs), h0 = Math.max(...ys) - Math.min(...ys), k = (long - 2 * pad) / Math.max(w0, h0);
@@ -155,7 +155,7 @@ export function createHud(parent: HTMLElement, opts: HudOptions): Hud {
       r.gap.set(!running ? '' : compact ? (i === me ? '' : fmtGap(c.gap - p.gap, 1)) : i === 0 || c.gap < .05 ? '' : fmtGap(c.gap, 1));
     }
     list.style.height !== visible * ROW + 'px' && (list.style.height = visible * ROW + 'px');
-    lapText.set(`Lap ${Math.max(1, Math.min(laps, p.lap))} of ${laps}`);
+    lapText.set(`${Math.max(1, Math.min(laps, p.lap))}/${laps}랩`);
     posBig.set('P' + (me + 1)); posOf.set('of ' + n);
     cur.set(running && !p.finished ? fmtLap(Math.max(.001, p.lapTime)) : p.finished ? fmtLap(p.lastLap) : '0:00.000');
     last.set(fmtLap(p.lastLap)); best.set(fmtLap(p.bestLap));
@@ -181,7 +181,7 @@ export function createHud(parent: HTMLElement, opts: HudOptions): Hud {
         delta.set(isFinite(d) ? fmtGap(d, 1) : ''); delta.el.dataset.cue = d < 0 ? 'personal' : 'slower';
       }
       // standing hints
-      if (me && v) { const knew = coach.steered, text = coach.step(dt, src.phase, src.time, v, me, opts.device?.() ?? 'keys'); mq.hint(text, text === 'Wrong way' ? 'flag' : 'plain'); if (!knew && coach.steered) try { localStorage.setItem(STEERED, '1'); } catch { /* private mode: asked again next time */ } }
+      if (me && v) { const knew = coach.steered, text = coach.step(dt, src.phase, src.time, v, me, opts.device?.() ?? 'keys'); mq.hint(text, text === '역주행' ? 'flag' : 'plain'); if (!knew && coach.steered) try { localStorage.setItem(STEERED, '1'); } catch { /* private mode: asked again next time */ } }
       const m = shown ? mq.step(dt) : null;
       if (m !== onMsg) {
         onMsg = m;
@@ -199,14 +199,14 @@ export function createHud(parent: HTMLElement, opts: HudOptions): Hud {
         case 'lap': {
           if (e.car === playerId) {
             const cue: Cue | '' = e.valid ? e.cue : ''; deleted = !e.valid; lastRow.dataset.cue = cue; lastRow.classList.toggle('is-void', deleted); lastCue.set(cue);
-            cur.el.classList.remove('is-void'); tText = 1; say = e.valid ? `Lap time ${fmtLap(e.time)}.` : 'Lap deleted.';
-            if (e.valid && e.cue === 'best') mq.push('Fastest lap', 'best');
+            cur.el.classList.remove('is-void'); tText = 1; say = e.valid ? `랩 기록 ${fmtLap(e.time)}.` : '랩 기록 무효.';
+            if (e.valid && e.cue === 'best') mq.push('최고 랩', 'best');
           } return;
         }
-        case 'lastlap': mq.push('Last lap'); return;
-        case 'limits': if (e.car === playerId) { cur.el.classList.add('is-void'); mq.push('Track limits, lap deleted', 'loss'); } return;
-        case 'jump': if (e.car === playerId) mq.push('Jump start, 5 seconds added', 'loss'); return;
-        case 'finish': if (e.car === playerId) { mq.push(`You finished P${e.pos}`); say = `Finished in position ${e.pos}.`; } return;
+        case 'lastlap': mq.push('마지막 랩'); return;
+        case 'limits': if (e.car === playerId) { cur.el.classList.add('is-void'); mq.push('트랙 이탈 · 랩 기록 무효', 'loss'); } return;
+        case 'jump': if (e.car === playerId) mq.push('부정 출발 · 5초 가산', 'loss'); return;
+        case 'finish': if (e.car === playerId) { mq.push(`${e.pos}위로 완주`); say = `${e.pos}위로 완주했어요.`; } return;
         case 'reset': if (e.car === playerId) coach.reset(); return;
       }
     },

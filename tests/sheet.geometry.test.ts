@@ -27,7 +27,7 @@ describe('sheet geometry', () => {
   it('runs a keyboard loop through every placed point', () => { const k = [[0, 0], [100, 0], [100, 100], [0, 100]], q = loopThrough(k, 10); k.forEach((p, i) => expect(q[i * 10]).toEqual(p)); });
 });
 describe('sheet settings and text', () => {
-  it('ignores stored values that are not on the form', () => { expect(readSettings({ laps: 99, rivals: 5, pace: 'x', tod: 'noon' })).toEqual({ laps: 3, rivals: 5, pace: 'club', brakes: 'on', tod: 'noon' }); expect(readSettings(null).laps).toBe(3); expect(summary(readSettings(null))).toBe('3 laps, 7 rivals, Club, golden hour'); });
+  it('ignores stored values that are not on the form', () => { expect(readSettings({ laps: 99, rivals: 5, pace: 'x', tod: 'noon' })).toEqual({ laps: 3, rivals: 5, pace: 'club', brakes: 'on', tod: 'noon' }); expect(readSettings(null).laps).toBe(3); expect(summary(readSettings(null))).toBe('3랩, 상대 7대, 입문, 해 질 무렵'); });
   it('formats laps', () => { expect(lapText(83214)).toBe('1:23.214'); expect(lapText(59999.7)).toBe('1:00.000'); });
   it('eases from 0 to 1', () => { expect(cubic(0)).toBe(0); expect(cubic(1)).toBe(1); for (let i = 1; i <= 50; i++) expect(cubic(i / 50)).toBeGreaterThanOrEqual(cubic((i - 1) / 50)); });
 });

@@ -2,7 +2,7 @@ import { clamp, dragOrigin, LOCK_PX, pedal } from './shape';
 import type { InputAction } from './index';
 
 const ICON: Record<'pause' | 'camera' | 'reset', [string, string]> = {
-  pause: ['Pause', '<path d="M8 5v14M16 5v14"/>'],
+  pause: ['일시 정지', '<path d="M8 5v14M16 5v14"/>'],
   camera: ['Change camera', '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.4"/>'],
   reset: ['Return to the track', '<path d="M5 12a7 7 0 1 0 2.2-5.1"/><path d="M7.6 2.6v4.6h4.6"/>'],
 };
@@ -15,7 +15,7 @@ export class TouchControls {
   private sid = -1; private pid = -1; private ox = 0; private seam = 0; private up = 1; private down = 1; private out = { throttle: 0, brake: 0 };
   constructor(parent: HTMLElement, emit: (a: InputAction) => void, private touched: () => void) {
     const el = this.el = document.createElement('div'); el.className = 'pp-touch over-3d'; el.hidden = true;
-    el.innerHTML = `<div class="pp-t-left"><p class="pp-t-hint">Drag to steer</p><div class="pp-t-wheel"><i></i></div></div>
+    el.innerHTML = `<div class="pp-t-left"><p class="pp-t-hint">끌어서 조향</p><div class="pp-t-wheel"><i></i></div></div>
       <div class="pp-t-right"><div class="pp-t-pad pp-t-gas"><i></i><span>Throttle</span></div><div class="pp-t-pad pp-t-stop"><i></i><span>Brake</span></div></div><div class="pp-t-keys"></div>`;
     const q = (s: string) => el.querySelector<HTMLElement>(s)!;
     this.wheel = q('.pp-t-wheel'); this.knob = q('.pp-t-wheel i'); this.gas = q('.pp-t-gas i'); this.stop = q('.pp-t-stop i'); this.hint = q('.pp-t-hint');

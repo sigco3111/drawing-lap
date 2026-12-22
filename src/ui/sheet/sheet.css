@@ -196,3 +196,10 @@
 
 /* On a desktop the slip ends where the red button ends. */
 @media (min-width: 1024px) { #sh-settings { margin: 0 0 8px; } }
+
+/* Korean glyphs are wider than the upstream condensed Latin display face. */
+html[lang="ko"] .sh-hero { font-size: clamp(40px, 7.4vw, 108px); letter-spacing: -.055em; }
+html[lang="ko"] .sh-intro { max-width: min(390px, calc(100vw - 2 * var(--page))); word-break: keep-all; }
+html[lang="ko"] .sh-intro .t-title { font-size: clamp(19px, 2.25vw, 32px); }
+@media (max-width: 820px) { html[lang="ko"] .sh-hero { font-size: clamp(42px, 12vw, 78px); line-height: 1.02; } }
+@media (min-width:821px) and (max-width:1100px) { html[lang="ko"] .sh-hero { font-size: 6.4vw; } }

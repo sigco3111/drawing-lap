@@ -63,7 +63,7 @@ export type State = 'empty' | 'drawing' | 'open' | 'building' | 'closed';
 
 const cleanName = (t: string) => t.replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
 const M_PER_UNIT = 1.75, STORE = 'paperprix.sheet.1';
-const HINT = 'Press anywhere and draw one closed loop.';
+const HINT = '종이 위를 눌러 닫힌 고리 하나를 그려 보세요.';
 interface Snap { pts: number[][]; line: number[][] | null; raw: number[][] | null; track: Track | null; notes: BuildNote[]; name: string; frame: Frame; challenge: Challenge | null; state: State }
 interface Frame { x: number; y: number; w: number; h: number; fit: boolean }  // sheet units to show; fit = keep clear of the text
 
@@ -81,43 +81,43 @@ export function createSheet(root: HTMLElement, cb: SheetCallbacks, api: TrackApi
   const cPaper = C('paper'), cGhost = C('ghost'), cInk = C('ink'), cLive = C('live'), cDemo = C('demo');
   const marks = new Marks(), dMarks = new Marks(), demo = createDemo(cDemo, dMarks);
   const cross = s('svg', { class: 'sh-cross', 'aria-hidden': 'true' }, s('path', { d: 'M-22 0H-7M7 0H22M0-22V-7M0 7V22' }));
-  const hit = h('div', { class: 'sh-hit', role: 'application', tabindex: 0, 'aria-label': 'Drawing sheet', 'aria-describedby': 'sh-help' });
-  const help = h('p', { id: 'sh-help', class: 'sr-only' }, 'Press and drag to draw one closed loop. With a keyboard: arrow keys move the crosshair, hold Shift for bigger steps, Space places a point, Enter closes the loop.');
-  const startGrip = h('div', { class: 'sh-grip', role: 'slider', tabindex: 0, 'aria-label': 'Start line position', 'aria-valuemin': 0, 'aria-valuemax': 100, hidden: true });
+  const hit = h('div', { class: 'sh-hit', role: 'application', tabindex: 0, 'aria-label': '트랙 도화지', 'aria-describedby': 'sh-help' });
+  const help = h('p', { id: 'sh-help', class: 'sr-only' }, '누른 채 움직여 닫힌 고리를 그리세요. 키보드는 방향키로 십자선을 옮기고, Shift로 크게 이동하며, Space로 점을 찍고 Enter로 닫아요.');
+  const startGrip = h('div', { class: 'sh-grip', role: 'slider', tabindex: 0, 'aria-label': '출발선 위치', 'aria-valuemin': 0, 'aria-valuemax': 100, hidden: true });
   const loupe = h('canvas', { class: 'sh-loupe', width: 192, height: 192, hidden: true, 'aria-hidden': 'true' });
   const live = h('div', { class: 'sr-only', role: 'status', 'aria-live': 'polite' });
 
   const button = (cls: string, text: string, fn: () => void, extra = {}) => h('button', { class: cls, type: 'button', onclick: fn, ...extra }, text);
-  const bCircuits = button('btn-text sh-far', 'Circuits', () => openRail(), { 'data-in': 'empty building closed' });
-  const bSound = button('btn-text', 'Sound on', () => mute(!muted), { 'data-in': 'empty building closed' });
-  const bUndo = button('btn-text sh-edit', 'Undo', () => undo(), { 'data-in': 'drawing open closed building' });
-  const bClear = button('btn-text sh-edit', 'Clear', () => clear(), { 'data-in': 'drawing open closed building' });
-  const hero = h('h1', { class: 'sh-hero t-hero', 'data-in': 'empty' }, 'Draw ', h('br'), 'a circuit.');
-  const intro = h('div', { class: 'sh-intro', 'data-in': 'empty' }, h('p', { class: 't-title' }, 'Then race it.'), h('p', { class: 't-label' }, HINT));
+  const bCircuits = button('btn-text sh-far', '서킷 목록', () => openRail(), { 'data-in': 'empty building closed' });
+  const bSound = button('btn-text', '소리 켜짐', () => mute(!muted), { 'data-in': 'empty building closed' });
+  const bUndo = button('btn-text sh-edit', '실행 취소', () => undo(), { 'data-in': 'drawing open closed building' });
+  const bClear = button('btn-text sh-edit', '지우기', () => clear(), { 'data-in': 'drawing open closed building' });
+  const hero = h('h1', { class: 'sh-hero t-hero', 'data-in': 'empty' }, '서킷을 ', h('br'), '그리세요.');
+  const intro = h('div', { class: 'sh-intro', 'data-in': 'empty' }, h('p', { class: 't-title' }, '이제 직접 달릴 차례예요.'), h('p', { class: 't-label' }, HINT));
 
   const elLen = h('span', { class: 't-figure' }), elStraight = h('p', { class: 't-timing t-2 sh-straight' });
   const meter = h('div', { class: 'sh-meter', 'data-in': 'drawing open' }, h('p', {}, elLen, h('span', { class: 't-title sh-unit' }, 'km')), elStraight);
-  const elNote = h('p', { class: 't-label' }), bClose = button('btn-text', 'Close the loop', () => void close());
+  const elNote = h('p', { class: 't-label' }), bClose = button('btn-text', '고리 닫기', () => void close());
   const guide = h('div', { class: 'sh-guide', 'data-in': 'drawing open' }, elNote, bClose);
 
-  const input = h('input', { class: 'sh-name t-result', type: 'text', maxlength: 24, 'aria-label': 'Circuit name', spellcheck: false, autocomplete: 'off', enterkeyhint: 'done' });
+  const input = h('input', { class: 'sh-name t-result', type: 'text', maxlength: 24, 'aria-label': '서킷 이름', spellcheck: false, autocomplete: 'off', enterkeyhint: 'done' });
   const nameBox = h('div', { class: 'sh-namebox' }, input);
   const beat = h('h1', { class: 't-result sh-beat', hidden: true }), facts = h('p', { class: 't-timing sh-facts' }), remark = h('p', { class: 't-label sh-remark' });
   const plate = h('div', { class: 'sh-plate', 'data-in': 'closed' }, beat, nameBox, facts, remark);
   const form = createSettings(saved.settings, v => { cb.onSettings?.(v); persist(); setBtnLabel(); });
   const strip = h('div', { class: 'sh-strip', hidden: true }, form.el);
-  const bFlip = button('btn-text', 'Flip direction', () => void rebuild({ reverse: true })), bSettings = button('btn-text', 'Settings', () => toggleSettings(), { 'aria-expanded': 'false', 'aria-controls': 'sh-settings' });
-  const bOwn = button('btn-text', 'Draw your own', () => clear(), { hidden: true });
-  const bRace = button('btn', 'Race this circuit', () => race());
+  const bFlip = button('btn-text', '방향 뒤집기', () => void rebuild({ reverse: true })), bSettings = button('btn-text', '설정', () => toggleSettings(), { 'aria-expanded': 'false', 'aria-controls': 'sh-settings' });
+  const bOwn = button('btn-text', '직접 그리기', () => clear(), { hidden: true });
+  const bRace = button('btn', '이 서킷에서 달리기', () => race());
   const acts = h('div', { class: 'sh-acts', 'data-in': 'closed' }, strip, h('div', { class: 'sh-row' }, bOwn, bFlip, bSettings, bRace));
 
   const rail = createRail(api, { onPick: m => { closeRail(); snapshot(); reset(); setTrack(m, []); traceIn(700); }, onClose: () => closeRail(), last: () => saved.last });
   // The mark is printed once, when the page opens. Nothing waits for it, and coming back from a race does not repeat it.
-  const mark = h('p', { class: 'sh-mark is-new', role: 'img', 'aria-label': 'Paper Prix', onanimationend: () => mark.classList.remove('is-new') }); mark.innerHTML = markSvg();
+  const mark = h('p', { class: 'sh-mark is-new', role: 'img', 'aria-label': '드로잉 랩', onanimationend: () => mark.classList.remove('is-new') }); mark.innerHTML = markSvg();
   const ui = h('div', { class: 'sh-ui' },
     mark,
-    h('nav', { class: 'sh-nav', 'aria-label': 'Sheet' }, bUndo, bClear, bCircuits, bSound), hero, meter, plate, intro, guide, acts);
-  const el = h('section', { class: 'sh', 'data-state': 'empty', 'aria-label': 'Paper Prix' }, cPaper, cGhost, cInk, cLive, cDemo, dMarks.svg, marks.svg, cross, hit, startGrip, ui, loupe, rail.el, help, live);
+    h('nav', { class: 'sh-nav', 'aria-label': '도화지' }, bUndo, bClear, bCircuits, bSound), hero, meter, plate, intro, guide, acts);
+  const el = h('section', { class: 'sh', 'data-state': 'empty', 'aria-label': '드로잉 랩' }, cPaper, cGhost, cInk, cLive, cDemo, dMarks.svg, marks.svg, cross, hit, startGrip, ui, loupe, rail.el, help, live);
   root.append(el);
   input.style.setProperty('--n', '1');
 
@@ -243,12 +243,12 @@ export function createSheet(root: HTMLElement, cb: SheetCallbacks, api: TrackApi
   }
   function feedback() {
     const r = readLine(); elLen.textContent = km(r.length);
-    elStraight.textContent = r.straight ? `Longest straight ${Math.round(r.straight.length / 10) * 10} m` : '';
+    elStraight.textContent = r.straight ? `최장 직선 ${Math.round(r.straight.length / 10) * 10} m` : '';
     marks.setLine(pts);
     for (const c of r.corners.slice(seen)) { seen++; marks.disc(c.at, c.out[0], c.out[1], c.num); if (ptr !== -1) { cb.onCue?.('corner'); say(`Corner ${c.num}.`); } }
     for (const c of r.crossings) if (!crossed.some(q => Math.hypot(q[0] - c.at[0], q[1] - c.at[1]) < 30)) {
       crossed.push(c.at); marks.ring(c.at, 14, 'cross-ring');
-      if (!ready) note(c.bridge ? 'The track crosses itself here. It becomes a bridge.' : 'The track crosses itself here. It will be untangled.');
+      if (!ready) note(c.bridge ? '트랙이 여기서 교차해 다리가 생겨요.' : '트랙이 여기서 교차해 겹친 구간을 풀어 정리해요.');
     }
   }
   function up(e: PointerEvent) { if (e.pointerId === ptr) endStroke(e.type === 'pointercancel'); }
@@ -258,9 +258,9 @@ export function createSheet(root: HTMLElement, cb: SheetCallbacks, api: TrackApi
     if (pending) { pending = false; return; }
     stroke?.end(); wipe(cLive);
     const inkPx = lengthOf(pts) * view.scale;
-    if (pts.length < 8 || inkPx < 150) { undo(true); note('Draw a bigger loop.'); if ((state as State) === 'empty') note2('Draw a bigger loop.'); else say('Draw a bigger loop.'); return; }
+    if (pts.length < 8 || inkPx < 150) { undo(true); note('고리를 조금 더 크게 그리세요.'); if ((state as State) === 'empty') note2('고리를 조금 더 크게 그리세요.'); else say('고리를 조금 더 크게 그리세요.'); return; }
     if (!cancelled && (canClose() || trimOvershoot(pts).length < pts.length)) { void close(); return; }
-    feedback(); set('open'); endRing = marks.ring(pts[pts.length - 1], 5, 'end-ring'); note('Keep going from the ring, or start again.');
+    feedback(); set('open'); endRing = marks.ring(pts[pts.length - 1], 5, 'end-ring'); note('표시된 끝점부터 계속 그리거나 다시 시작하세요.');
     say(`Pencil lifted. ${km(lengthOf(pts) * M_PER_UNIT)} kilometres so far.`);
   }
 
@@ -293,7 +293,7 @@ export function createSheet(root: HTMLElement, cb: SheetCallbacks, api: TrackApi
       morph(from, line, () => { set('closed'); official(); sayTrack(); });
     } catch (err) {
       if (id !== job) return; console.warn('[sheet] build failed', err);
-      set('open'); marks.remove(startRing); startRing = null; note('This line did not make a circuit. Undo, or draw another loop.'); say('This line did not make a circuit.');
+      set('open'); marks.remove(startRing); startRing = null; note('이 선으로는 서킷을 만들 수 없어요. 실행을 취소하거나 새로 그리세요.'); say('이 선으로는 서킷을 만들 수 없어요.');
     }
   }
   async function rebuild(o: { reverse?: boolean; startAt?: number }) {
@@ -301,14 +301,14 @@ export function createSheet(root: HTMLElement, cb: SheetCallbacks, api: TrackApi
     try {
       const t = o.reverse ? await api.reverse(track) : await api.startAt(track, o.startAt!);
       if (id !== job) return; snapshot();
-      setTrack(t, notes.filter(n => n.corner == null), false); redraw(); official(); say(o.reverse ? 'Direction flipped.' : 'Start line moved.');
-    } catch (err) { console.warn('[sheet] rebuild failed', err); official(true); remark.textContent = 'The start line cannot go there.'; }
+      setTrack(t, notes.filter(n => n.corner == null), false); redraw(); official(); say(o.reverse ? '주행 방향을 뒤집었어요.' : '출발선을 옮겼어요.');
+    } catch (err) { console.warn('[sheet] rebuild failed', err); official(true); remark.textContent = '그곳에는 출발선을 놓을 수 없어요.'; }
   }
   function setTrack(m: { track: Track; ready?: Promise<boolean> }, n: BuildNote[], reframe = true) {
     const t = m.track; track = t; notes = n; prep.set(t, m.ready ?? prep.get(t) ?? Promise.resolve(true));
     line = t.sheetLine.map(p => [p[0], p[1], .76]);
     if (reframe && !pts.length) { const b = bounds(line); frame = { x: b.x0, y: b.y0, w: b.x1 - b.x0, h: b.y1 - b.y0, fit: true }; }
-    if (!name) name = cleanName(t.name) || 'New circuit';
+    if (!name) name = cleanName(t.name) || '새 서킷';
     t.name = name; input.value = name; sizeName();
     describe(); if (reframe) { set('closed'); layout(); }
     persist(); tell();
@@ -322,16 +322,16 @@ export function createSheet(root: HTMLElement, cb: SheetCallbacks, api: TrackApi
   }
   function describe() {
     if (!track) return; const c = track.corners.length;
-    facts.replaceChildren(h('span', {}, `${km(track.length)} km`), h('span', {}, `${c} corner${c === 1 ? '' : 's'}`), h('span', {}, `${Math.round(longest(track).len / 10) * 10} m straight`));
+    facts.replaceChildren(h('span', {}, `${km(track.length)} km`), h('span', {}, `코너 ${c}개`), h('span', {}, `${Math.round(longest(track).len / 10) * 10} m 직선`));
     if (challenge) {
       beat.textContent = challenge.lapMs > 0 ? `Beat ${lapText(challenge.lapMs)}.` : `Race ${name}.`;
-      facts.prepend(h('span', {}, name)); remark.textContent = challenge.lapMs > 0 ? 'Someone drew this circuit and set that lap. Your turn.' : 'Someone drew this circuit and sent it to you.'; return;
+      facts.prepend(h('span', {}, name)); remark.textContent = challenge.lapMs > 0 ? '누군가 그린 서킷에서 이 기록을 세웠어요. 이제 당신 차례예요.' : '누군가 직접 그린 서킷을 보냈어요.'; return;
     }
     const eased = notes.filter(n => n.kind === 'eased'), one = eased[0];
-    remark.textContent = notes.some(n => n.kind === 'untangled') ? 'The line crossed itself more than a road can, so one crossing was untangled.'
+    remark.textContent = notes.some(n => n.kind === 'untangled') ? '실제 도로로 만들기 어려운 교차점 한 곳을 풀어 정리했어요.'
       : track.bridges.length ? `The track crosses itself, so there ${track.bridges.length === 1 ? 'is a bridge' : 'are two bridges'}.`
-      : one ? eased.length === 1 && one.corner ? `Corner ${one.corner} was too tight for a car, so it is slightly wider.` : 'The tightest corners were too tight for a car, so they are slightly wider.'
-      : track.sheet.mPerUnit > M_PER_UNIT * 1.05 ? 'The loop was small for a car, so it is scaled up.' : track.sheet.mPerUnit < M_PER_UNIT * .9 ? 'The loop was long for one lap, so it is scaled down.' : '';
+      : one ? eased.length === 1 && one.corner ? `${one.corner}번 커브가 너무 급해서 조금 넓혔어요.` : '차가 돌기 어려운 급커브 일부를 조금 넓혔어요.'
+      : track.sheet.mPerUnit > M_PER_UNIT * 1.05 ? '차에 비해 고리가 작아서 서킷을 키웠어요.' : track.sheet.mPerUnit < M_PER_UNIT * .9 ? '한 바퀴가 너무 길어서 서킷을 줄였어요.' : '';
   }
 
   // ---------------------------------------------------------------- official marks
@@ -352,7 +352,7 @@ export function createSheet(root: HTMLElement, cb: SheetCallbacks, api: TrackApi
     const label = (i: number, text: string) => { const [dx, dy] = dir(i), at = sheetAt(t, i); marks.tick(at, dx, dy, step * q); marks.tag(at, -dy, dx, text, step * q++); };
     label(t.sectors[0] / t.ds, 'S1'); label(t.sectors[1] / t.ds, 'S2');
     const l = longest(t); if (l.len > 200) label(l.from + (l.len * .82) / t.ds, 'T');
-    for (const b of t.bridges) { const [dx, dy] = dir(b.over); marks.tag(sheetAt(t, b.over), -dy, dx, 'Bridge', step * q++); }
+    for (const b of t.bridges) { const [dx, dy] = dir(b.over); marks.tag(sheetAt(t, b.over), -dy, dx, '다리', step * q++); }
     startGrip.hidden = !!challenge; placeGrip(0);
   }
   function placeGrip(i: number) {
@@ -388,11 +388,11 @@ export function createSheet(root: HTMLElement, cb: SheetCallbacks, api: TrackApi
     reset(); if (p.state === 'empty') { toEmpty(); return; }
     pts = p.pts; line = p.line; raw = p.raw; track = p.track; notes = p.notes; name = p.name; frame = p.frame; if (p.challenge) setChallenge(p.challenge);
     if (track && line) { track.name = name; input.value = name; sizeName(); set('closed'); layout(); official(true); describe(); tell(); practise(); }
-    else if (pts.length) { set('open'); layout(); remark.textContent = '';  startRing = marks.ring(pts[0], 9, 'start-ring'); endRing = marks.ring(pts[pts.length - 1], 5, 'end-ring'); feedback(); note('Keep going from the ring, or start again.'); tell(); }
+    else if (pts.length) { set('open'); layout(); remark.textContent = '';  startRing = marks.ring(pts[0], 9, 'start-ring'); endRing = marks.ring(pts[pts.length - 1], 5, 'end-ring'); feedback(); note('표시된 끝점부터 계속 그리거나 다시 시작하세요.'); tell(); }
     else { set('open'); note(''); }
     if (!quiet) say('Undone.');
   }
-  function clear() { if (state !== 'empty') snapshot(); const h2 = history; reset(); history = h2; toEmpty(); say('Sheet cleared. Undo brings it back.'); }
+  function clear() { if (state !== 'empty') snapshot(); const h2 = history; reset(); history = h2; toEmpty(); say('도화지를 비웠어요. 실행 취소로 되돌릴 수 있어요.'); }
   function toEmpty() { const had = told; job++; frame = sheetFrame(); set('empty'); toggleSettings(false); layout(); note(''); demo.start(); if (had) tell(); }
   function setChallenge(c: Challenge | null) { challenge = c; const on = !!c; el.toggleAttribute('data-challenge', on); beat.hidden = bOwn.hidden = !on; nameBox.hidden = bFlip.hidden = bSettings.hidden = on; if (on) toggleSettings(false); }
 
@@ -409,15 +409,15 @@ export function createSheet(root: HTMLElement, cb: SheetCallbacks, api: TrackApi
   function note2(t: string) { const p = intro.querySelector('.t-label')!; p.textContent = t; say(t); setTimeout(() => { p.textContent = HINT; }, 5000); }
   let sayAt = 0, sayId = 0;
   function say(t: string) { clearTimeout(sayId); const w = Math.max(0, sayAt + 3000 - performance.now()); sayId = window.setTimeout(() => { sayAt = performance.now(); live.textContent = t; }, w); }
-  function sayTrack() { if (track) say(`Loop closed. ${name}, ${km(track.length)} kilometres, ${track.corners.length} corners. Press Enter to race.`); }
-  function sizeName() { input.style.setProperty('--n', String(Math.max(3, input.value.length))); measure.textContent = input.value || 'Name'; const w = plate.clientWidth, m = measure.offsetWidth; nameBox.style.width = w ? `${Math.min(w, Math.max(m, 80) + 8)}px` : ''; input.style.fontSize = w && m > w ? `${Math.floor((parseFloat(getComputedStyle(measure).fontSize) * w) / m)}px` : ''; }
+  function sayTrack() { if (track) say(`고리를 닫았어요. ${name}, ${km(track.length)} km, 코너 ${track.corners.length}개. Enter를 눌러 달리세요.`); }
+  function sizeName() { input.style.setProperty('--n', String(Math.max(3, input.value.length))); measure.textContent = input.value || '이름'; const w = plate.clientWidth, m = measure.offsetWidth; nameBox.style.width = w ? `${Math.min(w, Math.max(m, 80) + 8)}px` : ''; input.style.fontSize = w && m > w ? `${Math.floor((parseFloat(getComputedStyle(measure).fontSize) * w) / m)}px` : ''; }
   const measure = h('span', { class: 't-result sh-measure', 'aria-hidden': 'true' }); nameBox.append(measure);
   input.addEventListener('input', sizeName);
   input.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') input.blur(); if (e.key === 'Escape') { input.value = name; sizeName(); input.blur(); } });
   input.addEventListener('blur', () => { const v = cleanName(input.value); if (v) name = v; input.value = name; if (track) track.name = name; sizeName(); persist(); });
   function toggleSettings(on: boolean = !!strip.hidden) { strip.hidden = !on; bSettings.setAttribute('aria-expanded', String(on)); el.toggleAttribute('data-settings', on); }
-  function setBtnLabel() { bRace.setAttribute('aria-label', `Race this circuit. ${summary(form.value)}.`); }
-  function mute(m: boolean, tell = true) { muted = m; bSound.textContent = m ? 'Sound off' : 'Sound on'; persist(); if (tell) cb.onMute?.(m); }
+  function setBtnLabel() { bRace.setAttribute('aria-label', `이 서킷에서 달리기. ${summary(form.value)}.`); }
+  function mute(m: boolean, tell = true) { muted = m; bSound.textContent = m ? '소리 꺼짐' : '소리 켜짐'; persist(); if (tell) cb.onMute?.(m); }
   function race() { if (!track || state !== 'closed' || morphing || !active) return; track.name = name; cb.onCue?.('race'); cb.onRace({ track, settings: form.value, challenge, ready: readyOf(track) }); }
 
   function openRail() { if (railOpen) return; endStroke(true); railOpen = true; demo.stop(); el.setAttribute('data-rail', ''); ui.inert = hit.inert = true; startGrip.inert = true; rail.open(); }
@@ -452,7 +452,7 @@ export function createSheet(root: HTMLElement, cb: SheetCallbacks, api: TrackApi
       const [x0, y0] = unit(12, 12), [x1, y1] = unit(view.w - 12, view.h - 12); kx = Math.max(x0, Math.min(x1, kx + d[0] * st)); ky = Math.max(y0, Math.min(y1, ky + d[1] * st)); placeCross(); keyInk();
     } else if (e.key === ' ' && kOn) {
       e.preventDefault(); if (first) { first = false; cb.onFirstInk?.(); } if (!kPts.length && state !== 'empty') { snapshot(); reset(); } if (state !== 'drawing') { if (state === 'empty') snapshot(); set('drawing'); elLen.textContent = km(0); elStraight.textContent = ''; }
-      kPts.push([kx, ky, .74]); keyInk(); elLen.textContent = km(lengthOf(kPts) * M_PER_UNIT); note(kPts.length < 3 ? 'Space places a point.' : 'Enter closes the loop.'); say(`Point ${kPts.length}.`);
+      kPts.push([kx, ky, .74]); keyInk(); elLen.textContent = km(lengthOf(kPts) * M_PER_UNIT); note(kPts.length < 3 ? 'Space로 점을 찍으세요.' : 'Enter로 고리를 닫으세요.'); say(`점 ${kPts.length}개.`);
     } else if (e.key === 'Backspace' && kPts.length) { kPts.pop(); keyInk(); }
   }
 
@@ -500,7 +500,7 @@ export function createSheet(root: HTMLElement, cb: SheetCallbacks, api: TrackApi
     hide() { active = false; demo.stop(); el.classList.add('gone'); el.hidden = true; },
     getHandover,
     load(t, o = {}) { history = []; reset(); name = cleanName(t.name); setTrack({ track: t, ready: o.ready }, []); traceIn(o.instant ? 0 : 700); },
-    showChallenge(c, o = {}) { history = []; reset(); name = cleanName(c.track.name); setChallenge(c); setTrack(c, []); traceIn(o.instant ? 0 : 1200); say(`Someone sent you ${name}.${c.lapMs > 0 ? ` Their lap is ${lapText(c.lapMs)}.` : ''} Press Enter to race.`); },
+    showChallenge(c, o = {}) { history = []; reset(); name = cleanName(c.track.name); setChallenge(c); setTrack(c, []); traceIn(o.instant ? 0 : 1200); say(`${name} 서킷을 받았어요.${c.lapMs > 0 ? ` 도전 기록 ${lapText(c.lapMs)}.` : ''} Enter를 눌러 달리세요.`); },
     openCircuits: openRail, closeCircuits: closeRail, setMuted: m => mute(m, false),
     dispose() { active = false; endStroke(true); halt(); demo.stop(); rail.dispose(); ro.disconnect(); window.removeEventListener('keydown', keys); window.removeEventListener('blur', lost); el.remove(); },
   };

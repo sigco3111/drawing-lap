@@ -70,7 +70,7 @@ export function createAtlas(width: number): CanvasTexture {
     add(() => { x.fillStyle = BLUE; for (let i = 0; i < 7; i++) { const a = 2.60 + i * .052, b = -.455 + i * .0085; x.beginPath(); x.moveTo(a, b); x.lineTo(a + .012, b); x.lineTo(a + .034, b + .072); x.lineTo(a + .022, b + .072); x.fill(); } });
     // text reads forwards on both flanks
     x.setTransform(S, 0, 0, S, 0, (side + 1) * S); const X = (xf: number) => side ? 4.15 - xf : xf + 1.25;
-    text(x, 'PAPER PRIX', X(1.70), -.435, .092, { track: .02, skew: side ? .22 : -.22 });
+    text(x, 'DRAWING LAP', X(1.70), -.435, .092, { track: .02, skew: side ? .22 : -.22 });
     marks.isoline(x, X(.17), -.412, .042); marks.kerf(x, X(-.32), -.292, .036);
     text(x, 'TESTED ON PAPER', X(2.02), -.300, .020, { track: .10, weight: 700 });
     // service marks by the roll hoop and the tow point
@@ -94,7 +94,7 @@ export function createAtlas(width: number): CanvasTexture {
   x.setTransform(0, S, -S, 0, (1.25 - .16) * S, 2.75 * S); marks.kerf(x, 0, 0, .026);      // nose, read from the front
   // ---------------------------------------------------------------- wings
   x.setTransform(S, 0, 0, S, 0, 3.5 * S);
-  text(x, 'PAPER PRIX', .573, .066, .080, { w: .70, track: .05 });
+  text(x, 'DRAWING LAP', .573, .066, .080, { w: .70, track: .05 });
   marks.isoline(x, .30, .30, .062); marks.vellum(x, .84, .30, .062);
   for (const [a, d] of [[1.20, 1], [1.85, -1]] as const) { // rear endplates
     x.save(); x.beginPath(); x.rect(a, 0, .58, .5); x.clip();

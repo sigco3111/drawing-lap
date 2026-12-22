@@ -33,24 +33,24 @@ export function createResults(parent: HTMLElement, cb: ResultsCallbacks): Result
   const name = h('h2', 't-title'), facts = h('p', 't-timing'), head = h('header', 'pps-head', name, facts);
   const pos = h('span', ''), lap = h('span', ''), title = h('h1', 't-result pps-title', pos, lap), line = h('p', 't-timing pps-line');
   const versus = h('p', 't-timing pps-versus'), vIcon = new CueIcon(16), vText = h('span', ''); versus.append(vIcon.el, vText);
-  const table = h('div', 'pps-table'); table.setAttribute('role', 'table'); table.setAttribute('aria-label', 'Classification');
-  const again = button('btn', 'Race again', () => cb.onAgain()), dare = button('btn-text', 'Challenge a friend', challenge), share = button('btn-text', 'Share', openShare), fresh = button('btn-text', 'Draw a new circuit', () => cb.onNew());
+  const table = h('div', 'pps-table'); table.setAttribute('role', 'table'); table.setAttribute('aria-label', '최종 순위');
+  const again = button('btn', '다시 달리기', () => cb.onAgain()), dare = button('btn-text', '친구에게 도전', challenge), share = button('btn-text', '공유', openShare), fresh = button('btn-text', '새 서킷 그리기', () => cb.onNew());
   const note = h('p', 't-label pps-note'); note.setAttribute('role', 'status');
   const you = h('i', 'pps-dot is-you'), them = h('i', 'pps-dot'), themTag = h('span', 't-timing', ''); them.append(themTag);
   layer.el.append(you, them, head, table, h('footer', 'pps-foot', h('div', 'pps-left', versus, title, line), h('div', 'pps-right', note, h('div', 'pps-acts', fresh, share, dare, again))));
 
   // ---- share panel, a second sheet lying on this one
-  const img = h('img', 'pps-card'), shut = button('btn-text', 'Back to results', closeShare); img.alt = '';
-  const copy = button('btn', 'Copy link', () => doCopy(sNote)), save = button('btn-text', 'Save image', saveImage), send = button('btn-text', 'Send', sendNative);
-  const fWide = button('btn-text', 'Wide', () => setFormat('wide')), fTall = button('btn-text', 'Tall', () => setFormat('tall')), fmt = h('div', 'pps-fmt', fWide, fTall); fmt.setAttribute('role', 'group'); fmt.setAttribute('aria-label', 'Image shape');
+  const img = h('img', 'pps-card'), shut = button('btn-text', '결과로 돌아가기', closeShare); img.alt = '';
+  const copy = button('btn', '링크 복사', () => doCopy(sNote)), save = button('btn-text', '이미지 저장', saveImage), send = button('btn-text', '보내기', sendNative);
+  const fWide = button('btn-text', '가로형', () => setFormat('wide')), fTall = button('btn-text', '세로형', () => setFormat('tall')), fmt = h('div', 'pps-fmt', fWide, fTall); fmt.setAttribute('role', 'group'); fmt.setAttribute('aria-label', '이미지 비율');
   const sNote = h('p', 't-label pps-note'); sNote.setAttribute('role', 'status');
   const stage = h('div', 'pps-stage', img), panel = h('div', 'pps-share slip', stage, h('div', 'pps-sharebar', fmt, sNote, h('div', 'pps-acts', shut, save, send, copy)));
-  panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Share'); panel.tabIndex = -1; const scrim = h('div', 'pps-scrim', panel); scrim.hidden = true; layer.el.append(scrim);
+  panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', '공유'); panel.tabIndex = -1; const scrim = h('div', 'pps-scrim', panel); scrim.hidden = true; layer.el.append(scrim);
   scrim.addEventListener('click', e => { if (e.target === scrim) closeShare(); });
 
   let format: CardFormat = 'wide', gen = 0; const cards = new Map<CardFormat, { blob: Blob; url: string }>();
   const me = () => data!.state.find(c => c.id === data!.playerId)!;
-  const shareText = () => { const b = me().bestLap; return b > 0 ? `I lapped ${data!.track.name} in ${fmtLap(b)}. Your turn.` : `I drew ${data!.track.name}. Race it.`; };
+  const shareText = () => { const b = me().bestLap; return b > 0 ? `${data!.track.name}에서 ${fmtLap(b)}의 랩 기록을 세웠어요. 이제 당신 차례예요.` : `제가 그린 ${data!.track.name}에서 달려 보세요.`; };
   function dropCards() { gen++; for (const c of cards.values()) URL.revokeObjectURL(c.url); cards.clear(); img.removeAttribute('src'); }
   async function setFormat(f: CardFormat) {
     format = f; fWide.setAttribute('aria-pressed', String(f === 'wide')); fTall.setAttribute('aria-pressed', String(f === 'tall')); stage.dataset.format = f; const d = data!, id = gen;
@@ -61,14 +61,14 @@ export function createResults(parent: HTMLElement, cb: ResultsCallbacks): Result
       const m = me(), blob = await renderShareCard({ track: d.track, path: d.bestPath, bestLap: m.bestLap, pos: m.pos, cars: d.state.length, frame, format: f });
       if (id !== gen) return; const c = { blob, url: URL.createObjectURL(blob) }; cards.set(f, c);
       if (format === f) { img.src = c.url; img.alt = alt(); save.disabled = false; }
-    } catch (e) { console.warn('Paper Prix: card failed', e); if (id === gen) say(sNote, 'The image could not be made. The link still works.'); }
+    } catch (e) { console.warn('Paper Prix: card failed', e); if (id === gen) say(sNote, '이미지를 만들지 못했어요. 링크는 사용할 수 있어요.'); }
     finally { if (id === gen && format === f) stage.classList.remove('is-busy'); }
   }
-  const alt = () => `${data!.track.name}, ${fmtKm(data!.track.length)}, best lap ${fmtLap(me().bestLap)}. Pencil drawing beside a photograph from the race.`;
+  const alt = () => `${data!.track.name}, ${fmtKm(data!.track.length)}, 최고 랩 ${fmtLap(me().bestLap)}. 연필 스케치와 레이스 장면.`;
   function openShare() { if (!data) return; sNote.textContent = ''; scrim.hidden = false; void scrim.offsetHeight; scrim.classList.add('is-in'); send.hidden = !canNativeShare(); (matchMedia('(pointer: coarse)').matches ? panel : copy).focus({ preventScroll: true }); void setFormat(innerHeight > innerWidth ? 'tall' : 'wide'); }
   function closeShare() { if (scrim.hidden) return; scrim.classList.remove('is-in'); scrim.hidden = true; share.focus({ preventScroll: true }); }
   let noteT = 0; function say(el: HTMLElement, s: string) { el.textContent = s; clearTimeout(noteT); noteT = window.setTimeout(() => { el.textContent = ''; }, 6000); }
-  async function doCopy(el: HTMLElement) { const ok = await copyLink(data!.shareUrl); say(el, ok ? 'Link copied. Anyone with it can race this circuit.' : 'The browser blocked copying. Use the address bar instead.'); if (ok) cb.onShared?.('link'); }
+  async function doCopy(el: HTMLElement) { const ok = await copyLink(data!.shareUrl); say(el, ok ? '링크를 복사했어요. 링크를 받은 사람은 같은 서킷에서 달릴 수 있어요.' : '브라우저가 복사를 막았어요. 주소창에서 직접 복사하세요.'); if (ok) cb.onShared?.('link'); }
   async function challenge() {
     if (!data) return;
     if (canNativeShare()) { const r = await nativeShare({ url: data.shareUrl, text: shareText(), title: data.track.name }); if (r === 'shared') cb.onShared?.('native'); if (r !== 'no') return; }
@@ -89,7 +89,7 @@ export function createResults(parent: HTMLElement, cb: ResultsCallbacks): Result
     const foe = d.challenge?.path && d.challenge.path.length > 1 ? d.challenge.path as readonly PathSample[] : null, f0 = foe ? foe[0].t : 0, F = foe ? foe[foe.length - 1].t - f0 : 0;
     const end = () => {
       you.hidden = true;                              // the line is the record of you; their marker stays where they were
-      if (foe && F > T) { them.hidden = false; place(them, foe, f0 + T); themTag.textContent = `${fmtSec(F - T)} behind`; them.classList.toggle('is-below', layer.arrowAbove); } else them.hidden = true;
+      if (foe && F > T) { them.hidden = false; place(them, foe, f0 + T); themTag.textContent = `${fmtSec(F - T)} 뒤`; them.classList.toggle('is-below', layer.arrowAbove); } else them.hidden = true;
     };
     if (now || reducedMotion()) { red.all(); end(); traced = true; return; }
     you.hidden = false; them.hidden = !foe; let start = 0; const delay = 260;
@@ -103,7 +103,7 @@ export function createResults(parent: HTMLElement, cb: ResultsCallbacks): Result
 
   // ---- classification
   interface R { el: HTMLElement; pos: HTMLElement; gap: HTMLElement; best: HTMLElement; icon: CueIcon }
-  const rows = new Map<number, R>(); const labels = h('div', 'pps-row is-head', h('span', '', ''), h('i', ''), h('span', '', ''), h('span', 't-small', 'Time'), h('span', 't-small', 'Best lap')); labels.setAttribute('role', 'row');
+  const rows = new Map<number, R>(); const labels = h('div', 'pps-row is-head', h('span', '', ''), h('i', ''), h('span', '', ''), h('span', 't-small', '기록'), h('span', 't-small', '최고 랩')); labels.setAttribute('role', 'row');
   function fill(state: readonly CarRace[]) {
     const st = [...state].sort((a, b) => a.pos - b.pos), win = st[0]; let fast = Infinity; for (const c of st) if (c.bestLap > 0 && c.bestLap < fast) fast = c.bestLap;
     if (rows.size !== st.length) { rows.clear(); table.replaceChildren(labels); for (const c of st) {
@@ -112,7 +112,7 @@ export function createResults(parent: HTMLElement, cb: ResultsCallbacks): Result
     } }
     st.forEach((c, i) => {
       const r = rows.get(c.id)!; if (table.children[i + 1] !== r.el) table.insertBefore(r.el, table.children[i + 1] ?? null);
-      r.pos.textContent = String(i + 1); r.gap.textContent = !c.finished ? `Lap ${c.lap}` : i === 0 || !win.finished ? fmtLap(total(c)) : fmtGap(total(c) - total(win));
+      r.pos.textContent = String(i + 1); r.gap.textContent = !c.finished ? `${c.lap}랩` : i === 0 || !win.finished ? fmtLap(total(c)) : fmtGap(total(c) - total(win));
       const f = c.bestLap > 0 && c.bestLap === fast; r.icon.set(f ? 'best' : ''); r.best.textContent = c.bestLap > 0 ? fmtLap(c.bestLap) : ''; r.best.parentElement!.classList.toggle('is-fast', f);
     });
     return { st, win };
@@ -120,18 +120,18 @@ export function createResults(parent: HTMLElement, cb: ResultsCallbacks): Result
   function words() {
     const d = data!, m = me(), { win } = fill(d.state), alone = d.state.length === 1; pos.textContent = `P${m.pos}`; lap.textContent = fmtLap(m.bestLap);
     const pen = m.penalty > 0 ? ` ${m.penalty} seconds of penalties included.` : '';
-    line.textContent = (alone ? 'Best lap.' : m.pos === 1 ? (d.drawn === false ? `You won at ${d.track.name}.` : 'You won on a track you drew.') : win.finished && m.finished ? `${fmtSec(total(m) - total(win))} behind the winner.` : 'Rivals are still finishing.') + (m.bestLap > 0 ? '' : ' No lap counted: every one went outside track limits.') + pen;
+    line.textContent = (alone ? '최고 랩 기록입니다.' : m.pos === 1 ? (d.drawn === false ? `${d.track.name}에서 우승했어요.` : '직접 그린 서킷에서 이겼어요.') : win.finished && m.finished ? `선두와 ${fmtSec(total(m) - total(win))} 차이예요.` : '다른 차량들이 아직 달리고 있어요.') + (m.bestLap > 0 ? '' : ' 모든 랩에서 트랙을 벗어나 기록에 포함되지 않았어요.') + pen;
     const ch = d.challenge; versus.hidden = !ch || !(m.bestLap > 0);
     if (ch && m.bestLap > 0) { const dt = Math.round(m.bestLap * 1000 - ch.ms) / 1000, won = dt < 0; vIcon.set(won ? 'personal' : 'slower'); versus.dataset.cue = won ? 'personal' : 'slower';
-      vText.textContent = dt === 0 ? `Level with ${fmtLap(ch.ms / 1000)}, to the thousandth.` : won ? `You beat ${fmtLap(ch.ms / 1000)} by ${fmtSec(-dt)}.` : `${fmtSec(dt)} short of ${fmtLap(ch.ms / 1000)}.`;
-      dare.textContent = won ? 'Send your time back' : 'Challenge a friend'; } else dare.textContent = 'Challenge a friend';
+      vText.textContent = dt === 0 ? `${fmtLap(ch.ms / 1000)} 기록과 1/1000초까지 같아요.` : won ? `${fmtLap(ch.ms / 1000)}보다 ${fmtSec(-dt)} 빠릅니다.` : `${fmtLap(ch.ms / 1000)}보다 ${fmtSec(dt)} 느립니다.`;
+      dare.textContent = won ? '내 기록 되보내기' : '친구에게 도전'; } else dare.textContent = '친구에게 도전';
   }
 
   return {
     get isOpen() { return layer.open; },
     open(d, o = {}) {
       data = d; traced = false; cancelAnimationFrame(raf); dropCards(); rows.clear(); note.textContent = ''; scrim.hidden = true; scrim.classList.remove('is-in');
-      name.textContent = d.track.name; facts.textContent = `${fmtKm(d.track.length)}, ${plural(d.track.corners.length, 'corner')}, ${plural(d.laps, 'lap')}`; words();
+      name.textContent = d.track.name; facts.textContent = `${fmtKm(d.track.length)}, 코너 ${d.track.corners.length}개 · ${d.laps}랩`; words();
       void loadFonts(); layer.show(!!o.instant, again); trace(false);
     },
     update(state) { if (!data) return; data.state = state; words(); },

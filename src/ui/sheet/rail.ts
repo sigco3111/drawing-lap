@@ -11,20 +11,20 @@ export interface RailOpts { onPick(m: Made): void; onClose(): void; last(): { co
 
 export function createRail(api: TrackApi, o: RailOpts) {
   const list = h('ul', { class: 'sh-prints' }), msg = h('p', { class: 't-label sh-rail-msg', role: 'status' });
-  const close = h('button', { class: 'btn-text', type: 'button', onclick: () => o.onClose() }, 'Back to the sheet');
-  const el = h('div', { class: 'sh-rail', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Circuits', hidden: true }, h('header', {}, h('h2', { class: 't-result' }, 'Circuits'), close), list, msg);
+  const close = h('button', { class: 'btn-text', type: 'button', onclick: () => o.onClose() }, '도화지로 돌아가기');
+  const el = h('div', { class: 'sh-rail', role: 'dialog', 'aria-modal': 'true', 'aria-label': '서킷 목록', hidden: true }, h('header', {}, h('h2', { class: 't-result' }, '서킷 목록'), close), list, msg);
   let cards: Card[] = [], presets: Card[] | null = null, lastCode = '', busy = false, closing = 0;
 
   function card(name: string, note: string, km: number, points: Vec2[], get: () => Promise<Made>): Card {
     const ink = h('canvas'), red = h('canvas', { class: 'red' });
-    const b = h('button', { type: 'button', class: 'sh-print', 'aria-label': `${name}, ${km.toFixed(1)} kilometres. ${note}.` }, h('span', { class: 'sh-print-paper' }, ink, red),
+    const b = h('button', { type: 'button', class: 'sh-print', 'aria-label': `${name}, ${km.toFixed(1)} km. ${note}.` }, h('span', { class: 'sh-print-paper' }, ink, red),
       h('span', { class: 'sh-print-cap' }, h('span', { class: 't-title' }, name), h('span', { class: 't-timing' }, `${km.toFixed(1)} km`)), h('span', { class: 't-label t-2' }, note));
     const c: Card = { el: b, ink, red, pts: resample(points, 260, true), map: () => ({ x: 0, y: 0, d: .7 }), stop: () => {}, size: '', get };
     // Red pencil follows the line once, on hover or focus.
     const trace = () => { if (calm() || !c.size) return; c.stop(); const x = red.getContext('2d')!; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, red.width, red.height); red.style.opacity = '1'; const st = new InkStroke(new Pencil(x, { dpr: dpr(), half: 2, colour: RED })); let i = 0; c.stop = animate(900, t => { const w = Math.floor(easeInOut(t) * c.pts.length); while (i < w) st.add(c.map(c.pts[i++])); if (t === 1) { st.add(c.map(c.pts[0])); st.end(); } }); };
     const rest = () => { if (b.matches(':focus-visible') || b.matches(':hover')) return; c.stop(); red.style.opacity = '0'; };
     b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') trace(); }); b.addEventListener('focus', () => { if (b.matches(':focus-visible')) trace(); }); b.addEventListener('pointerleave', rest); b.addEventListener('blur', rest);
-    b.addEventListener('click', async () => { if (busy) return; busy = true; msg.textContent = ''; try { const t = await get(); o.onPick(t); } catch (e) { console.warn('[sheet] circuit failed to load', e); msg.textContent = 'That circuit could not be opened. Pick another.'; } finally { busy = false; } });
+    b.addEventListener('click', async () => { if (busy) return; busy = true; msg.textContent = ''; try { const t = await get(); o.onPick(t); } catch (e) { console.warn('[sheet] circuit failed to load', e); msg.textContent = '서킷을 열지 못했어요. 다른 서킷을 골라 보세요.'; } finally { busy = false; } });
     return c;
   }
   const dpr = () => Math.min(devicePixelRatio || 1, 2);
@@ -39,13 +39,13 @@ export function createRail(api: TrackApi, o: RailOpts) {
   async function fill() {
     presets ??= (await api.presets()).map(p => card(p.name, p.note, p.km, p.points, () => api.preset(p.id)));
     const last = o.last(); let first: Card | null = lastCode && last?.code === lastCode && cards.length > presets.length ? cards[0] : null;
-    if (last && last.code !== lastCode) try { const t = await api.peek(last.code, last.name); first = card(last.name, 'Your last drawing', t.length / 1000, t.sheetLine, () => api.decode(last.code, last.name)); lastCode = last.code; } catch { first = null; lastCode = ''; }
+    if (last && last.code !== lastCode) try { const t = await api.peek(last.code, last.name); first = card(last.name, '마지막으로 그린 서킷', t.length / 1000, t.sheetLine, () => api.decode(last.code, last.name)); lastCode = last.code; } catch { first = null; lastCode = ''; }
     cards = first ? [first, ...presets] : presets;
     list.replaceChildren(...cards.map(c => h('li', {}, c.el)));
   }
   async function open() {
     clearTimeout(closing); el.hidden = false; msg.textContent = ''; void el.offsetWidth; el.classList.add('on'); close.focus({ preventScroll: true });
-    try { await fill(); } catch (e) { console.warn('[sheet] circuits failed', e); msg.textContent = 'The circuits did not load. Check the connection and try again.'; return; }
+    try { await fill(); } catch (e) { console.warn('[sheet] circuits failed', e); msg.textContent = '서킷을 불러오지 못했어요. 연결을 확인하고 다시 시도하세요.'; return; }
     for (const c of cards) { if (el.hidden) return; paint(c); await new Promise(r => requestAnimationFrame(r)); }
   }
   const onResize = () => { if (!el.hidden) for (const c of cards) paint(c); };

@@ -25,10 +25,10 @@ export class MessageQueue {
 
 export type Device = 'keys' | 'pad' | 'touch';
 export const WORDS: Record<'go' | 'move' | 'steer' | 'reset', Record<Device, string>> = {
-  go: { keys: 'When the lights go out, hold the up arrow.', pad: 'When the lights go out, hold the right trigger.', touch: 'When the lights go out, hold Throttle.' },
-  move: { keys: 'Hold the up arrow to go.', pad: 'Hold the right trigger to go.', touch: 'Hold Throttle to go.' },
-  steer: { keys: 'Steer with the left and right arrows.', pad: 'Steer with the left stick.', touch: 'Drag on the left to steer.' },
-  reset: { keys: 'Press R to return to the track.', pad: 'Press X to return to the track.', touch: 'Tap the round arrow to return to the track.' },
+  go: { keys: '신호등이 꺼지면 위쪽 방향키를 길게 누르세요.', pad: '신호등이 꺼지면 오른쪽 트리거를 길게 누르세요.', touch: '신호등이 꺼지면 가속 페달을 누르세요.' },
+  move: { keys: '위쪽 방향키를 길게 눌러 출발하세요.', pad: '오른쪽 트리거를 길게 눌러 출발하세요.', touch: '가속 페달을 눌러 출발하세요.' },
+  steer: { keys: '왼쪽과 오른쪽 방향키로 조향하세요.', pad: '왼쪽 스틱으로 조향하세요.', touch: '화면 왼쪽을 끌어서 조향하세요.' },
+  reset: { keys: 'R을 눌러 트랙으로 돌아가세요.', pad: 'X를 눌러 트랙으로 돌아가세요.', touch: '원형 화살표를 눌러 트랙으로 돌아가세요.' },
 };
 /** Says one thing, only while it is needed, and stops as soon as the player does it. Pure, so it can be tested. */
 export class Coach {
@@ -43,7 +43,7 @@ export class Coach {
     if (v.speed > 5) this.away = true;
     this.still = v.speed < 2 ? this.still + dt : 0; this.wrong = me.wrongWay ? this.wrong + dt : 0;
     this.lost = me.offTrack && v.speed < 14 ? this.lost + dt : 0;                // in the gravel and slow: the car can still drive out, but this is quicker
-    if (this.wrong > 1) return this.wrong > 3.5 ? WORDS.reset[by] : 'Wrong way';
+    if (this.wrong > 1) return this.wrong > 3.5 ? WORDS.reset[by] : '역주행';
     if (!this.away) return this.still > 1.2 ? WORDS.move[by] : '';
     if (this.still > 2.5 || this.lost > 1.5) return WORDS.reset[by];
     return !this.steered && time > 1.5 && v.speed > 8 ? WORDS.steer[by] : '';

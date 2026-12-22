@@ -1,3 +1,4 @@
+@font-face { font-family: KoreanUI; src: url('/fonts/korean.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 /* Paper Prix design tokens. Source of truth: docs/research/design.md sections 2, 3, 4 and 7. */
 @font-face {
   font-family: 'Sofia Sans Extra Condensed';
@@ -29,8 +30,8 @@
   --asphalt: #14161A;
 
   /* type: "print" is measured and official, "draft" is instructions and labels */
-  --print: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;
-  --draft: 'PP Drafting', ui-rounded, sans-serif;
+  --print: 'Sofia Sans Extra Condensed', 'Arial Narrow', KoreanUI, sans-serif;
+  --draft: 'PP Drafting', ui-rounded, KoreanUI, sans-serif;
 
   --hero: 800 clamp(72px, 11.7vw, 168px)/.8 var(--print);
   --result: 800 clamp(64px, 9vw, 128px)/.85 var(--print);

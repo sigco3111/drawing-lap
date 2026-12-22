@@ -26,7 +26,7 @@ export class CueIcon {
 }
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Canvas needs family names spelled out, and the files loaded before the first fillText. */
-export const FONTS = { print: '"Sofia Sans Extra Condensed", "Arial Narrow", sans-serif', draft: '"PP Drafting", ui-rounded, sans-serif' };
+export const FONTS = { print: '"Sofia Sans Extra Condensed", "Arial Narrow", KoreanUI, sans-serif', draft: '"PP Drafting", ui-rounded, KoreanUI, sans-serif' };
 export async function loadFonts(): Promise<void> {
-  try { await Promise.all([document.fonts.load('800 40px "Sofia Sans Extra Condensed"'), document.fonts.load('650 20px "Sofia Sans Extra Condensed"'), document.fonts.load('16px "PP Drafting"')]); } catch { /* fallbacks are fine */ }
+  try { await Promise.all([document.fonts.load('800 40px "Sofia Sans Extra Condensed"'), document.fonts.load('650 20px "Sofia Sans Extra Condensed"'), document.fonts.load('16px "PP Drafting"'), document.fonts.load('700 20px KoreanUI', '한')]); } catch { /* fallbacks are fine */ }
 }

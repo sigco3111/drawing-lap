@@ -128,7 +128,7 @@ export async function renderShareCard(o: CardOptions): Promise<Blob> {
   // ---- print
   g.fillStyle = INK.graphite; g.textBaseline = 'alphabetic'; g.textAlign = 'left'; const m = 56, text = (s: string, x: number, y: number, font: string, ls = '0px') => { g.font = font; (g as any).letterSpacing = ls; g.fillText(s, x, y); (g as any).letterSpacing = '0px'; };
   const fitted = (s: string, max: number, px: number, wgt: number) => { let q = px; do { g.font = `${wgt} ${q}px ${FONTS.print}`; q -= 2; } while (g.measureText(s).width > max && q > 30); return `${wgt} ${q + 2}px ${FONTS.print}`; };
-  const info = `${fmtKm(t.length)}, ${plural(t.corners.length, 'corner')}`, has = o.bestLap > 0, lapInfo = o.cars > 1 ? `Best lap, finished P${o.pos} of ${o.cars}` : 'Best lap';
+  const info = `${fmtKm(t.length)}, 코너 ${t.corners.length}개`, has = o.bestLap > 0, lapInfo = o.cars > 1 ? `최고 랩 · ${o.cars}대 중 ${o.pos}위` : '최고 랩';
   if (wide) {
     text(t.name, m, 122, fitted(t.name, img ? 560 : 580, 88, 800), '-1px'); text(info, m, 166, `650 32px ${FONTS.print}`);
     if (has) { text(lapInfo, m, 676, `650 32px ${FONTS.print}`); text(fmtLap(o.bestLap), m - 3, 778, `800 120px ${FONTS.print}`, '-1px'); }

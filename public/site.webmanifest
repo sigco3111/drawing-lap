@@ -1,16 +1,33 @@
 {
-  "name": "Paper Prix",
-  "short_name": "Paper Prix",
+  "name": "드로잉 랩",
+  "short_name": "드로잉 랩",
   "description": "Draw any track. Then race it.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#F1F2EE",
   "theme_color": "#F1F2EE",
-  "categories": ["games"],
+  "categories": [
+    "games"
+  ],
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
-  ]
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "lang": "ko"
 }

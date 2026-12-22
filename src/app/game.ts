@@ -140,7 +140,7 @@ export function createGame(o: GameOptions) {
       if (place && place.key !== key) { job++; drop(); }
       const leaving = sheet.leave(); if (place?.warmed) { await breathe(); if (place?.warmed) seat(place); }                                  // while the words fade off the paper
       const h = await leaving; if (!h) throw new Error('no handover');
-      pipe.resize(); stage.hidden = false; tName.textContent = track.name; tFacts.textContent = `${(track.length / 1000).toFixed(3)} km, ${track.corners.length} corner${track.corners.length === 1 ? '' : 's'}`;
+      pipe.resize(); stage.hidden = false; tName.textContent = track.name; tFacts.textContent = `${(track.length / 1000).toFixed(3)} km, 코너 ${track.corners.length}개`;
       pipe.blur = calmMq.matches ? 0 : 1;
       const rv = reveal = createReveal({
         pipeline: pipe, track, ground: groundOf(track), sheet: h, reducedMotion: calmMq.matches, landing: p => place!.rig.landing(views[0], p), field: place?.field, world: () => place!.world.root,
@@ -268,7 +268,7 @@ export function createGame(o: GameOptions) {
     rig.update(dt, views[0]); camHook?.(pipe.camera, views[0]); pipe.tele = !mounted && (rig.shot === 'finish' || (rig.shot === 'none' && rig.mode === 'tv'));
     p.world.update(ctx); p.env.update(ctx); p.fx.update(ctx); pipe.setCars(views);
     a?.frame(ctx, rig.shot === 'finish' ? 'tv' : rig.mode); if (phase === 'race') input.feedback(views[0]);
-    if (phase !== 'results') r.hud.update(r.race, dt); else if ((sinceUi += dt) > .5) { sinceUi = 0; results.update(r.race.state); liveCap.textContent = r.race.allFinished() ? 'Cooling down' : 'Still racing'; }
+    if (phase !== 'results') r.hud.update(r.race, dt); else if ((sinceUi += dt) > .5) { sinceUi = 0; results.update(r.race.state); liveCap.textContent = r.race.allFinished() ? '레이스 종료' : '레이스 진행 중'; }
     if (phase === 'flag') { if (clock > 3.4) r.hud.setVisible(false); if (clock > 7.5) showResults(); }
     if (phase !== 'results' || mounted || clock < .5) pipe.render(dt);
     gov.frame(dt, phase === 'grid' && clock > .4 ? 'grid' : phase === 'race' ? 'race' : 'idle');
@@ -285,7 +285,7 @@ export function createGame(o: GameOptions) {
   // ---------------------------------------------------------------- controls
   input.onAction(a => {
     const driving = phase === 'grid' || phase === 'race';
-    if (a === 'mute') { if (phase === 'sheet') return; const m = !o.muted(); o.onMute(m); if (run && phase !== 'results') run.hud.message(m ? 'Sound off' : 'Sound on'); }
+    if (a === 'mute') { if (phase === 'sheet') return; const m = !o.muted(); o.onMute(m); if (run && phase !== 'results') run.hud.message(m ? '소리 꺼짐' : '소리 켜짐'); }
     else if (a === 'pause' && driving) doPause();
     else if (a === 'back') { if (phase === 'paused') pause.back(); else if (phase === 'results') results.back(); else if (phase === 'flag') showResults(); }
     else if (a === 'confirm' && phase === 'flag' && clock > 1.5) showResults();

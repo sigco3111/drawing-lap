@@ -4,18 +4,18 @@ import { h, s } from './dom';
 export interface RaceSettings { laps: number; rivals: number; pace: Pace; brakes: 'on' | 'off'; tod: TimeOfDay }
 export const DEFAULTS: RaceSettings = { laps: 3, rivals: 7, pace: 'club', brakes: 'on', tod: 'golden' };
 const GROUPS: { key: keyof RaceSettings; label: string; options: [string | number, string][] }[] = [
-  { key: 'laps', label: 'Laps', options: [[3, '3'], [5, '5'], [10, '10']] },
-  { key: 'rivals', label: 'Rivals', options: [[3, '3'], [5, '5'], [7, '7']] },
-  { key: 'pace', label: 'Pace', options: [['club', 'Club'], ['pro', 'Pro'], ['ace', 'Ace']] },
-  { key: 'brakes', label: 'Braking help', options: [['on', 'On'], ['off', 'Off']] },
-  { key: 'tod', label: 'Time of day', options: [['noon', 'Noon'], ['golden', 'Golden hour'], ['overcast', 'Overcast']] },
+  { key: 'laps', label: '바퀴 수', options: [[3, '3'], [5, '5'], [10, '10']] },
+  { key: 'rivals', label: '상대 수', options: [[3, '3'], [5, '5'], [7, '7']] },
+  { key: 'pace', label: '상대 수준', options: [['club', '입문'], ['pro', '숙련'], ['ace', '최상']] },
+  { key: 'brakes', label: '제동 보조', options: [['on', '켜기'], ['off', '끄기']] },
+  { key: 'tod', label: '시간대', options: [['noon', '한낮'], ['golden', '해 질 무렵'], ['overcast', '흐림']] },
 ];
 export function readSettings(raw: any): RaceSettings {
   const r: any = { ...DEFAULTS };
   for (const g of GROUPS) if (g.options.some(o => o[0] === raw?.[g.key])) r[g.key] = raw[g.key];
   return r;
 }
-export function summary(v: RaceSettings) { const f = (k: keyof RaceSettings) => GROUPS.find(g => g.key === k)!.options.find(o => o[0] === v[k])![1]; return `${v.laps} laps, ${v.rivals} rivals, ${f('pace')}, ${f('tod').toLowerCase()}`; }
+export function summary(v: RaceSettings) { const f = (k: keyof RaceSettings) => GROUPS.find(g => g.key === k)!.options.find(o => o[0] === v[k])![1]; return `${v.laps}랩, 상대 ${v.rivals}대, ${f('pace')}, ${f('tod').toLowerCase()}`; }
 
 /** A printed form. The player's choice is circled in pencil. */
 export function createSettings(value: RaceSettings, change: (v: RaceSettings) => void) {

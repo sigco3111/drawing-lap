@@ -1,85 +1,51 @@
-<div align="center">
+# 드로잉 랩 · Drawing Lap
 
-<a href="https://paperprix.harshpreet.com"><img src="docs/media/paper-prix.webp" width="100%" alt="A pencil line loops across paper, rises into a real circuit in the mountains, and open-wheel cars race on it."></a>
+연필로 그린 선이 레이싱 서킷으로 솟아오르는 브라우저 게임입니다. 마우스, 터치 또는 키보드로 고리를 그린 뒤 방금 만든 코스를 오픈휠 경주차로 달릴 수 있습니다. [Paper Prix](https://github.com/harshpreet931/paper-prix)의 비공식 한국어판으로, 원작자의 안내에 따라 별도 이름과 로고를 사용합니다. [원작 README](README.en.md)도 보존했습니다.
 
-# Paper Prix
+## PC 화면
 
-### Draw a track. Then race it.
+| 도화지 | 서킷과 레이스 설정 |
+| --- | --- |
+| ![드로잉 랩 PC 제목과 예제 스케치](docs/ko/sheet.png) | ![서킷 분석과 한글 레이스 설정](docs/ko/settings.png) |
 
-One pencil loop becomes a 3D circuit, with seven rivals waiting on the grid.<br>
-Free, in your browser, nothing to install.
+## 조작
 
-## [▶ Play it now](https://paperprix.harshpreet.com)
+- 그리기: 수면이 아니라 화면의 도화지에서 포인터를 누른 채 고리를 그립니다. 키보드는 방향키로 십자선을 움직이고 Space로 점을 찍은 뒤 Enter로 닫습니다.
+- 이미 만들어진 코스는 **서킷 목록**에서 고를 수 있습니다. 출발선을 옮기거나 주행 방향을 뒤집어 같은 서킷을 다르게 달릴 수 있습니다.
+- 차량: 방향키 또는 WASD로 주행, Q/E로 변속, C로 카메라, R로 트랙 복귀, H로 표시 전환, M으로 음소거, Esc/P로 일시 정지입니다.
 
-</div>
+## 구현된 시스템 상세
 
-<br>
+- **스케치와 도로:** 짧은 선을 거부하고, 고리를 닫으면 선을 다시 표본화하고 커브·교차점을 처리합니다. 급한 커브는 차가 통과할 수 있도록 완화할 수 있으며, 교차점은 위치와 형태를 보고 다리로 만들거나 풀어 정리합니다. 거리·코너·직선 구간이 종이 위에 다시 표시됩니다.
+- **레이스 설정:** 3/5/10랩, 상대 3/5/7대, 입문·숙련·최상, 제동 보조, 시간대를 선택합니다. 제동 보조는 다음 구간의 권장 속도를 비교해 가속을 낮추거나 브레이크를 더하는 방식이며, 차량을 대신 조향하지 않습니다.
+- **차량과 상대:** 실제 속도·회전수·기어·접지와 운전자 입력이 차량 상태에 반영됩니다. 상대 주행은 서킷의 주행선과 코너를 이용하고 설정에 따라 페이스가 달라집니다.
+- **랩과 결과:** 랩, 구간, 최고 기록과 순위를 기록합니다. 트랙 이탈 랩을 무효 처리하고, 부정 출발은 5초를 더합니다. 결과에서 그림과 랩 기록을 공유할 수 있습니다. 코스 공유는 링크의 프래그먼트를 사용합니다.
 
-> [!NOTE]
-> **There are no 3D models, texture images or sound files in this repo.** The car, the trees, the crowd, the mountains and the engine note are all made by code when you press Race. The only assets are two fonts and the icons.
+## 기술 상세
 
-## How it goes
+| 파일 | 담당 |
+| --- | --- |
+| `src/ui/sheet/` | 종이 화면, 입력 획, 출발선과 도형 편집, 설정 |
+| `src/track/` | 재표본화, 스플라인, 트랙 생성, 워커, 코스·고스트 인코딩 |
+| `src/sim/`, `src/race/` | 차량 및 레이스 상태와 기록 |
+| `src/ai/` | 연습 주행, 레이싱 라인과 상대 운전자 |
+| `src/world/`, `src/render/` | 지형과 날씨, 3D 화면, 종이에서 도로로 넘어가는 연출 |
+| `src/ui/hud/`, `src/input/` | 조작, 랩 기록, 일시 정지, 결과와 이미지 공유 |
+| `src/audio/` | Web Audio와 AudioWorklet 기반 오디오 |
 
-| 1. Draw | 2. Watch it rise | 3. Race |
-|:---:|:---:|:---:|
-| ![A pencil circuit on graph paper, with corners numbered](docs/media/1-draw.jpg) | ![The same line, half pencil and half real landscape](docs/media/2-rise.jpg) | ![Racing in a pack at 338 km/h](docs/media/3-race.jpg) |
-| Any loop works. If your line crosses itself, you get a bridge. | The camera goes from paper to starting grid without a cut. | Three speeds of rival: Club, Pro and Ace. |
+TypeScript·Vite로 빌드하고 Three.js가 3D를 그립니다. 입력 획은 워커에서 코스로 변환됩니다. `src/contracts.ts`의 트랙 데이터가 도화지와 3D 세계 양쪽의 공통 기준입니다. 게임은 원작의 코스 ID와 주행 데이터, 저장·공유 포맷을 유지하며, 한국어 화면과 별도 브랜드, Noto Sans KR 글꼴을 적용했습니다.
 
-Finish a race and hit **Challenge a friend**. Your whole track fits inside the link, so there is no account, no server and no database.
-
-Can't draw? Neither can I. Five circuits come ready made: Saltmarsh, Col de Verre, Old Harbour, Pinewood and Little Oval.
-
-## Controls
-
-| | Keyboard |
-|---|---|
-| Drive | <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or arrow keys |
-| Shift down, up | <kbd>Q</kbd> <kbd>E</kbd> |
-| Change camera | <kbd>C</kbd> |
-| Back to the track | <kbd>R</kbd> |
-| Hide the display | <kbd>H</kbd> |
-| Mute | <kbd>M</kbd> |
-| Pause | <kbd>Esc</kbd> or <kbd>P</kbd> |
-
-Gamepads and phones work too. Braking help is on by default, because I am horrible at braking.
-
-## Run it yourself
-
-You need Node 20.19 or newer.
+## 실행과 확인
 
 ```sh
-git clone https://github.com/harshpreet931/paper-prix.git
-cd paper-prix
-npm install
+npm ci
 npm run dev
+npm run build
+npm test
 ```
 
-`npm test` runs the 274 tests. `npm run build` makes a static site in `dist/` that you can host anywhere.
+PC Chrome에서 시작, 서킷 선택, 설정, 레이스 HUD 진입을 확인했습니다. 이 실행에서 완주·결과 공유와 모바일 실기기 조작은 확인하지 않았습니다. 생성된 서킷 이름과 프리셋 고유명은 원작과 같습니다.
 
-## Under the bonnet
+## 라이선스와 원작
 
-- **Your line becomes a road.** A worker smooths the stroke, untangles it, opens corners that are too tight, adds hills, banking and bridges, and finds a racing line. → [`src/track`](src/track)
-- **The car is simulated 480 times a second.** It has tyre slip and temperature, suspension, downforce, slipstream, gears and a differential. → [`src/sim/car.ts`](src/sim/car.ts)
-- **The rivals don't cheat.** They drive the same car as you, through the same pedals and wheel. No extra grip and no rubber-banding: slower ones brake earlier and make more mistakes. → [`src/ai`](src/ai)
-- **The engine is synthesised live** in an audio worklet. → [`src/audio`](src/audio)
-- **The world is grown around your track**, from forest to street circuit. → [`src/world`](src/world)
-
-It is TypeScript and [three.js](https://threejs.org), with [postprocessing](https://github.com/pmndrs/postprocessing) and [n8ao](https://github.com/N8python/n8ao), and no UI framework. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) is the plan it was built from.
-
-## How it was made
-
-Built with Claude Opus 5.6 in Claude Code, using lots of agents, in about a day. My job was driving it and saying what felt wrong.
-
-## Things to try
-
-- Make the car slide: change the grip numbers in [`src/sim/car.ts`](src/sim/car.ts).
-- Give a rival a new personality in [`src/ai/people.ts`](src/ai/people.ts).
-- Add a circuit in [`src/track/presets.ts`](src/track/presets.ts).
-
-Found a bug, or drew something cursed? [Open an issue](https://github.com/harshpreet931/paper-prix/issues) and paste your track link.
-
-## Licence
-
-The code is [MIT](LICENSE). The fonts, Sofia Sans Extra Condensed and PP Drafting (a renamed subset of Routed Gothic), are under the [SIL Open Font Licence](public/fonts). If you publish your own version, please give it its own name and logo.
-
-The clip at the top is from the launch film, which was shot inside the game's engine. Paper Prix is not connected to any real racing series, team or driver.
+원작: Harshpreet Singh, [Paper Prix](https://github.com/harshpreet931/paper-prix). 코드는 [MIT](LICENSE), 글꼴은 [SIL OFL](public/fonts/)입니다. 원작 명칭과 자산 출처를 보존하되 앱 이름, 아이콘, 차량 표기와 공유 카드에는 드로잉 랩의 별도 표장을 사용합니다.

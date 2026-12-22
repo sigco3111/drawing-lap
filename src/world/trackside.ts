@@ -18,9 +18,9 @@ const cellRect = (x: number, y: number, w: number, h: number): Rect => [x / AW, 
 export const SIGN = { brand: (k: number): Rect => cellRect(0, k * 128, 1024, 128), dist: (k: number): Rect => cellRect(k * 160, 640, 160, 160), title: cellRect(0, 512, 1024, 128) as Rect, num: (k: number): Rect => cellRect((k % 16) * 64, 800 + (k >> 4) * 64, 64, 64), blank: cellRect(980, 660, 20, 100) as Rect };
 export function signTexture(name: string): CanvasTexture {
   const c = document.createElement('canvas'); c.width = AW; c.height = AH; const g = c.getContext('2d')!; g.fillStyle = '#e8e6df'; g.fillRect(0, 0, AW, AH); g.textAlign = 'center'; g.textBaseline = 'middle';
-  const face = '"Sofia Sans Extra Condensed","Avenir Next Condensed","Arial Narrow",Arial,sans-serif', fit = (t: string, w: number, px: number, wt = 700) => { do { g.font = `${wt} ${px}px ${face}`; px -= 2; } while (g.measureText(t).width > w && px > 10); };
+  const face = '"Sofia Sans Extra Condensed","Avenir Next Condensed","Arial Narrow",Arial,KoreanUI,sans-serif', fit = (t: string, w: number, px: number, wt = 700) => { do { g.font = `${wt} ${px}px ${face}`; px -= 2; } while (g.measureText(t).width > w && px > 10); };
   BRANDS.forEach(([t, bg, fg], k) => { g.fillStyle = bg; g.fillRect(0, k * 128, AW, 128); g.fillStyle = fg; fit(t, 880, 92); g.fillText(t, AW / 2, k * 128 + 70); });
-  g.fillStyle = '#15171b'; g.fillRect(0, 512, AW, 128); g.fillStyle = '#f1f2ee'; fit(name || 'Paper Prix', 900, 96); g.fillText(name || 'Paper Prix', AW / 2, 582);
+  g.fillStyle = '#15171b'; g.fillRect(0, 512, AW, 128); g.fillStyle = '#f1f2ee'; fit(name || '드로잉 랩', 900, 96); g.fillText(name || '드로잉 랩', AW / 2, 582);
   ['150', '100', '50'].forEach((t, k) => { g.fillStyle = '#f1efe8'; g.fillRect(k * 160, 640, 160, 160); g.fillStyle = '#16181c'; fit(t, 140, 118, 800); g.fillText(t, k * 160 + 80, 726); });
   for (let k = 0; k < 32; k++) { const x = (k % 16) * 64, y = 800 + (k >> 4) * 64; g.fillStyle = '#16181c'; g.fillRect(x, y, 64, 64); g.fillStyle = '#f1efe8'; fit(String(k), 54, 54, 800); g.fillText(String(k), x + 32, y + 36); }
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter; return t;

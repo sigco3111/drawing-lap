@@ -33,7 +33,7 @@ function loadGame(): Promise<Game> {
     return m.createGame({ root, sheet, audio: () => audio, muted: () => muted, onMute: setMuted, quality, debug, onLost: () => { void game?.then(g => g.dispose()).catch(() => {}); game = null; if (planned) plan(planned.track, planned.ready, 1500); }, ghostFor: t => ghost && ghost.code === t.code ? ghost.ghost : undefined });
   })().catch(e => { game = null; throw e; });
 }
-const why = (e: unknown) => (e as Error)?.message === 'no-3d' ? NO_3D : 'The race did not load. Check the connection and try again.';
+const why = (e: unknown) => (e as Error)?.message === 'no-3d' ? NO_3D : '레이스를 불러오지 못했어요. 연결을 확인하고 다시 시도하세요.';
 
 let request = 0, asked = 0, waiting = false;
 /** Builds the circuit on the sheet ahead of time, once the player has stopped changing it. */
@@ -48,7 +48,7 @@ function plan(track: Track | null, ready: Promise<boolean>, wait = 450) {
 let planned: { track: Track; ready: Promise<boolean> } | null = null;
 async function race(r: RaceRequest) {
   if (waiting) return; waiting = true; asked++; void audio?.resume();
-  const slow = setTimeout(() => notice('Fetching the cars.'), 700); let close: (() => void) | null = null;
+  const slow = setTimeout(() => notice('차량을 불러오는 중이에요.'), 700); let close: (() => void) | null = null;
   try { const g = await loadGame(); clearTimeout(slow); document.querySelector('.app-notice')?.remove(); if (r.track !== sheet.track) return; await g.race(r); }
   catch (e) { clearTimeout(slow); close = notice(why(e), { action: 'Close' }); console.warn('[race]', e); }
   finally { waiting = false; asked--; void close; }

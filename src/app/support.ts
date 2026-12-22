@@ -2,7 +2,7 @@
 import type { CameraMode, Quality } from '../contracts';
 import type { HudMode } from '../ui/hud';
 
-export const NO_3D = 'This browser cannot show the race. Open this page in a current Chrome, Safari, Edge or Firefox.';
+export const NO_3D = '이 브라우저에서는 레이스를 표시할 수 없어요. 최신 Chrome, Safari, Edge 또는 Firefox에서 열어 주세요.';
 let known: { ok: boolean; gpu: string } | null = null;
 export function probe(): { ok: boolean; gpu: string } {
   if (known) return known;
