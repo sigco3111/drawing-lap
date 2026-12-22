@@ -1,0 +1,64 @@
+name: Korean GitHub Pages
+on: workflow_dispatch
+permissions: {}
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.repository == 'sigco3111/drawing-lap' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      source: ${{ steps.import.outputs.source }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: import
+        name: Verify and apply the Korean source patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=5c201550b85ebad65677f414b2ad39c1ed87eb24
+          patch=drawing-lap-source-import.patch
+          git merge-base --is-ancestor "$base" HEAD
+          actual=$(git diff --name-only "$base" HEAD)
+          expected=$'.github/workflows/pages.yml\ndrawing-lap-source-import.patch'
+          test "$actual" = "$expected"
+          printf '154ee0a7c7d5c89f5d4c193871e9038dae8ee122c40bd022ce033819bc7db865  %s\n' "$patch" | sha256sum -c
+          git apply --index --check "$patch"
+          git apply --index "$patch"
+          git rm "$patch"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Add the Korean edition'
+          git push origin HEAD:refs/heads/main
+          printf 'source=%s\n' "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  deploy:
+    needs: import
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ needs.import.outputs.source }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run build
+      - run: mv dist _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v4
+        id: deploy
