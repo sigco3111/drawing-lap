@@ -2,11 +2,16 @@
 
 연필로 그린 선이 레이싱 서킷으로 솟아오르는 브라우저 게임입니다. 마우스, 터치 또는 키보드로 고리를 그린 뒤 방금 만든 코스를 오픈휠 경주차로 달릴 수 있습니다. [Paper Prix](https://github.com/harshpreet931/paper-prix)의 비공식 한국어판으로, 원작자의 안내에 따라 별도 이름과 로고를 사용합니다. [원작 README](README.en.md)도 보존했습니다.
 
-## PC 화면
+## PC 스크린샷
+
+![레이스 시작 연출에서 보이는 Saltmarsh 서킷의 3D 해안 직선 구간과 출발 그리드](pc-saltmarsh-3d.png)
+
+*레이스 시작 전 3D 화면. Saltmarsh의 해안 직선 구간과 출발 그리드가 보입니다.*
 
 | 도화지 | 서킷과 레이스 설정 |
 | --- | --- |
-| ![드로잉 랩 PC 제목과 예제 스케치](docs/ko/sheet.png) | ![서킷 분석과 한글 레이스 설정](docs/ko/settings.png) |
+| ![드로잉 랩 도화지의 예제 스케치](pc-drawing-sheet.png) | ![Saltmarsh 서킷 분석과 한국어 레이스 설정](pc-race-settings.png) |
+| 화면 위에 닫힌 고리를 그려 서킷을 만듭니다. | 거리·코너를 확인하고 랩 수, 상대, 제동 보조와 시간대를 설정합니다. |
 
 ## 조작
 
